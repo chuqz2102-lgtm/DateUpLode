@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}植物数据采集系统 - 首页{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1>🌿 植物数据采集与管理系统</h1>
+        <p class="hero-subtitle">随时随地采集植物测量数据 —— 自动分类、在线分析、团队协作</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-lg btn-primary">🚀 立即注册</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-lg btn-outline">🔑 用户登录</a>
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <h2>核心功能</h2>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon">📱</div>
+            <h3>移动端数据上传</h3>
+            <p>专为手机优化的数据录入界面，支持逐行/批量输入测量数据，随时随地采集。</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🏷️</div>
+            <h3>自动分类管理</h3>
+            <p>按 <strong>地块类型</strong>、<strong>物种</strong>、<strong>处理组</strong> 自动分类，支持日期、天气等维度筛选。</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>在线数据分析</h3>
+            <p>自动计算均值、最小值、最大值、标准差，支持按物种/日期/天气等多维度统计分析。</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">👥</div>
+            <h3>多用户管理</h3>
+            <p>支持用户注册登录，每人独立数据空间，管理员可查看所有数据。</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📥</div>
+            <h3>数据导出</h3>
+            <p>一键导出 Excel 格式，兼容原始表格结构，方便进一步分析。</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🌤️</div>
+            <h3>天气关联</h3>
+            <p>记录采集时的天气、温度、湿度，分析环境因素对植物生长的影响。</p>
+        </div>
+    </div>
+</section>
+
+<section class="species-preview">
+    <h2>支持的数据类型</h2>
+    <div class="species-grid">
+        <div class="species-item">
+            <span class="species-dot" style="background:#4CAF50;"></span>
+            <span>侧柏 — 株高测量</span>
+        </div>
+        <div class="species-item">
+            <span class="species-dot" style="background:#8BC34A;"></span>
+            <span>紫穗槐 — 株高测量</span>
+        </div>
+        <div class="species-item">
+            <span class="species-dot" style="background:#CDDC39;"></span>
+            <span>苜蓿 — 出苗密度</span>
+        </div>
+        <div class="species-item">
+            <span class="species-dot" style="background:#FF9800;"></span>
+            <span>真空地块 / 板框地块</span>
+        </div>
+        <div class="species-item">
+            <span class="species-dot" style="background:#2196F3;"></span>
+            <span>底泥类型区分</span>
+        </div>
+        <div class="species-item">
+            <span class="species-dot" style="background:#9C27B0;"></span>
+            <span>有苜蓿 / 无苜蓿对照</span>
+        </div>
+    </div>
+</section>
+{% endblock %}

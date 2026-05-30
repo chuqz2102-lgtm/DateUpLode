@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}数据记录 - 植物数据采集系统{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>📋 数据记录</h1>
+    <p>浏览、筛选和管理所有采集数据</p>
+</div>
+
+<!-- 筛选栏 -->
+<div class="filter-bar">
+    <form method="GET" class="filter-form">
+        <div class="filter-row">
+            <select name="plot_type" class="filter-select">
+                <option value="">🏞️ 全部地块</option>
+                {% for pt in plot_types %}
+                <option value="{{ pt }}" {% if current_filters.plot_type == pt %}selected{% endif %}>{{ pt }}</option>
+                {% endfor %}
+            </select>
+            <select name="species" class="filter-select">
+                <option value="">🌿 全部物种</option>
+                {% for s in species_list %}
+                <option value="{{ s }}" {% if current_filters.species == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+            <select name="weather" class="filter-select">
+                <option value="">🌤️ 全部天气</option>
+                {% for w in weather_list %}
+                <option value="{{ w }}" {% if current_filters.weather == w %}selected{% endif %}>{{ w }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-row">
+            <input type="date" name="date_from" class="filter-input"
+                   value="{{ current_filters.date_from }}" placeholder="开始日期">
+            <input type="date" name="date_to" class="filter-input"
+                   value="{{ current_filters.date_to }}" placeholder="结束日期">
+            <input type="text" name="search" class="filter-input filter-search"
+                   value="{{ current_filters.search }}" placeholder="🔍 搜索处理组/地点/备注...">
+            <button type="submit" class="btn btn-primary">🔍 筛选</button>
+            <a href="{{ url_for('main.view_records') }}" class="btn btn-outline">重置</a>
+        </div>
+    </form>
+</div>
+
+<!-- 数据表格 -->
+<div class="card">
+    {% if records %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>日期</th>
+                    <th>地块</th>
+                    <th>物种</th>
+                    <th>底泥</th>
+                    <th>处理</th>
+                    <th>株数</th>
+                    <th>均值</th>
+                    <th>最小值</th>
+                    <th>最大值</th>
+                    <th>天气</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr class="{% if r.status == 'warning' %}row-warning{% endif %}">
+                    <td data-label="日期">{{ r.measurement_date }}</td>
+                    <td data-label="地块"><span class="badge badge-plot">{{ r.plot_type }}</span></td>
+                    <td data-label="物种"><strong>{{ r.species }}</strong></td>
+                    <td data-label="底泥">{{ r.sediment }}</td>
+                    <td data-label="处理" class="cell-truncate">{{ r.treatment }}</td>
+                    <td data-label="株数">{{ r.plant_count }}</td>
+                    <td data-label="均值" class="cell-number">{{ '%.1f'|format(r.mean_value) if r.mean_value else '—' }}</td>
+                    <td data-label="最小值" class="cell-number">{{ '%.1f'|format(r.min_value) if r.min_value else '—' }}</td>
+                    <td data-label="最大值" class="cell-number">{{ '%.1f'|format(r.max_value) if r.max_value else '—' }}</td>
+                    <td data-label="天气">{{ r.weather or '—' }}</td>
+                    <td data-label="状态">
+                        {% if r.status == 'warning' %}⚠️{% else %}✅{% endif %}
+                    </td>
+                    <td data-label="操作" class="cell-actions">
+                        <a href="{{ url_for('main.record_detail', record_id=r.id) }}" class="btn btn-sm btn-outline">详情</a>
+                        <form method="POST" action="{{ url_for('main.delete_record', record_id=r.id) }}"
+                              style="display:inline" onsubmit="return confirm('确定删除该记录？')">
+                            <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 分页 -->
+    {% if pagination.pages > 1 %}
+    <div class="pagination">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('main.view_records', page=pagination.prev_num,
+                plot_type=current_filters.plot_type, species=current_filters.species,
+                weather=current_filters.weather, date_from=current_filters.date_from,
+                date_to=current_filters.date_to, search=current_filters.search) }}"
+           class="btn btn-sm btn-outline">← 上一页</a>
+        {% endif %}
+        <span class="pagination-info">第 {{ pagination.page }} / {{ pagination.pages }} 页 (共 {{ pagination.total }} 条)</span>
+        {% if pagination.has_next %}
+        <a href="{{ url_for('main.view_records', page=pagination.next_num,
+                plot_type=current_filters.plot_type, species=current_filters.species,
+                weather=current_filters.weather, date_from=current_filters.date_from,
+                date_to=current_filters.date_to, search=current_filters.search) }}"
+           class="btn btn-sm btn-outline">下一页 →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <p>📭 暂无数据记录</p>
+        <a href="{{ url_for('main.upload') }}" class="btn btn-primary">上传第一批数据 →</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

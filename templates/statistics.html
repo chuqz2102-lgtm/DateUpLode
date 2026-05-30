@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}统计分析 - 植物数据采集系统{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>📈 统计分析</h1>
+    <p>多维度数据分析与汇总</p>
+</div>
+
+<!-- 分组统计表（类似 总览 sheet）-->
+<div class="card">
+    <h2>📊 数据总览（按处理组汇总）</h2>
+    {% if stats %}
+    <div class="table-responsive">
+        <table class="table table-overview">
+            <thead>
+                <tr>
+                    <th>地块类型</th>
+                    <th>物种</th>
+                    <th>底泥</th>
+                    <th>处理</th>
+                    <th>记录数</th>
+                    <th>平均均值</th>
+                    <th>全局最小值</th>
+                    <th>全局最大值</th>
+                    <th>平均标准差</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in stats %}
+                <tr>
+                    <td><span class="badge badge-plot">{{ s.plot_type }}</span></td>
+                    <td><strong>{{ s.species }}</strong></td>
+                    <td>{{ s.sediment }}</td>
+                    <td>{{ s.treatment }}</td>
+                    <td class="cell-number">{{ s.count }}</td>
+                    <td class="cell-number"><strong>{{ '%.1f'|format(s.avg_mean) if s.avg_mean else '—' }}</strong></td>
+                    <td class="cell-number">{{ '%.1f'|format(s.overall_min) if s.overall_min else '—' }}</td>
+                    <td class="cell-number">{{ '%.1f'|format(s.overall_max) if s.overall_max else '—' }}</td>
+                    <td class="cell-number">{{ '%.2f'|format(s.avg_std) if s.avg_std else '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>📭 暂无统计数据，请先上传数据</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- 按日期趋势 -->
+{% if date_stats %}
+<div class="card">
+    <h2>📅 按日期趋势</h2>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>日期</th>
+                    <th>物种</th>
+                    <th>记录数</th>
+                    <th>平均测量值</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in date_stats %}
+                <tr>
+                    <td>{{ d.measurement_date }}</td>
+                    <td><span class="badge badge-species">{{ d.species }}</span></td>
+                    <td>{{ d.count }}</td>
+                    <td class="cell-number"><strong>{{ '%.1f'|format(d.avg_mean) if d.avg_mean else '—' }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- 天气分析 -->
+{% if weather_analysis %}
+<div class="card">
+    <h2>🌤️ 天气与测量值关联分析</h2>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>天气</th>
+                    <th>采集次数</th>
+                    <th>平均测量值</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for w in weather_analysis %}
+                <tr>
+                    <td>{{ w.weather }}</td>
+                    <td>{{ w.count }}</td>
+                    <td class="cell-number">{{ '%.1f'|format(w.avg_mean) if w.avg_mean else '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<div class="quick-actions">
+    <a href="{{ url_for('main.export_data') }}" class="btn btn-primary btn-lg">📥 导出完整Excel报表</a>
+    <a href="{{ url_for('main.upload') }}" class="btn btn-outline btn-lg">📤 继续上传数据</a>
+</div>
+{% endblock %}

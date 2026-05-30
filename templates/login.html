@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}登录 - 植物数据采集系统{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>🔐 用户登录</h1>
+            <p>登录以管理和查看您的植物数据</p>
+        </div>
+        <form method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="username">👤 用户名</label>
+                <input type="text" id="username" name="username"
+                       placeholder="请输入用户名" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">🔒 密码</label>
+                <input type="password" id="password" name="password"
+                       placeholder="请输入密码" required>
+            </div>
+            <div class="form-group form-checkbox">
+                <input type="checkbox" id="remember_me" name="remember_me">
+                <label for="remember_me">记住我</label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">登 录</button>
+        </form>
+        <div class="auth-footer">
+            <p>还没有账号？<a href="{{ url_for('auth.register') }}">立即注册 →</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}记录详情 - 植物数据采集系统{% endblock %}
+{% block content %}
+<div class="page-header">
+    <a href="{{ url_for('main.view_records') }}" class="back-link">← 返回记录列表</a>
+    <h1>📋 记录详情 #{{ record.id }}</h1>
+</div>
+
+<div class="detail-layout">
+    <!-- 基本信息卡片 -->
+    <div class="detail-card">
+        <h2>📌 基本信息</h2>
+        <table class="info-table">
+            <tr><td class="info-label">地块类型</td><td><span class="badge badge-plot">{{ record.plot_type }}</span></td></tr>
+            <tr><td class="info-label">物种</td><td><strong>{{ record.species }}</strong></td></tr>
+            <tr><td class="info-label">底泥</td><td>{{ record.sediment }}</td></tr>
+            <tr><td class="info-label">处理组</td><td>{{ record.treatment }}</td></tr>
+            <tr><td class="info-label">测量日期</td><td>{{ record.measurement_date }}</td></tr>
+            <tr><td class="info-label">天气</td><td>{{ record.weather or '—' }}</td></tr>
+            <tr><td class="info-label">温度</td><td>{{ record.temperature if record.temperature else '—' }} ℃</td></tr>
+            <tr><td class="info-label">湿度</td><td>{{ record.humidity if record.humidity else '—' }} %</td></tr>
+            <tr><td class="info-label">地点</td><td>{{ record.location or '—' }}</td></tr>
+            <tr><td class="info-label">状态</td><td>{% if record.status == 'warning' %}⚠️ 部分不佳{% else %}✅ 正常{% endif %}</td></tr>
+            <tr><td class="info-label">上传时间</td><td>{{ record.created_at.strftime('%Y-%m-%d %H:%M') if record.created_at else '—' }}</td></tr>
+        </table>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="detail-card">
+        <h2>📊 统计数据</h2>
+        <div class="stats-mini">
+            <div class="stat-mini">
+                <div class="stat-mini-value">{{ record.plant_count }}</div>
+                <div class="stat-mini-label">株数</div>
+            </div>
+            <div class="stat-mini">
+                <div class="stat-mini-value">{{ '%.1f'|format(record.mean_value) if record.mean_value else '—' }}</div>
+                <div class="stat-mini-label">均值</div>
+            </div>
+            <div class="stat-mini">
+                <div class="stat-mini-value">{{ '%.1f'|format(record.min_value) if record.min_value else '—' }}</div>
+                <div class="stat-mini-label">最小值</div>
+            </div>
+            <div class="stat-mini">
+                <div class="stat-mini-value">{{ '%.1f'|format(record.max_value) if record.max_value else '—' }}</div>
+                <div class="stat-mini-label">最大值</div>
+            </div>
+            <div class="stat-mini">
+                <div class="stat-mini-value">{{ '%.2f'|format(record.std_value) if record.std_value else '—' }}</div>
+                <div class="stat-mini-label">标准差</div>
+            </div>
+        </div>
+
+        {% if record.notes %}
+        <div class="notes-box">
+            <strong>📝 备注：</strong>{{ record.notes }}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 测量数据网格 -->
+    <div class="detail-card detail-card-full">
+        <h2>📏 测量数据网格</h2>
+        {% if grid %}
+        <div class="table-responsive">
+            <table class="measure-detail-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        {% for c in range(1, max_col + 1) %}
+                        <th>列{{ c }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in range(1, max_row + 1) %}
+                    <tr>
+                        <td class="row-label">行{{ r }}</td>
+                        {% for c in range(1, max_col + 1) %}
+                        {% set m = grid.get((r, c)) %}
+                        <td class="{% if m and m.status == 'poor' %}cell-poor{% endif %}">
+                            {% if m %}
+                            {{ '%.1f'|format(m.value) }}
+                            {% if m.status == 'poor' %}<span class="poor-tag">不佳</span>{% endif %}
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-state">暂无详细测量数据</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="detail-actions">
+    <a href="{{ url_for('main.view_records') }}" class="btn btn-outline">← 返回列表</a>
+    <form method="POST" action="{{ url_for('main.delete_record', record_id=record.id) }}"
+          style="display:inline" onsubmit="return confirm('确定删除该记录吗？此操作不可撤销。')">
+        <button type="submit" class="btn btn-danger">🗑️ 删除记录</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}仪表盘 - 植物数据采集系统{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>📊 数据仪表盘</h1>
+    <p>欢迎回来，{{ current_user.display_name or current_user.username }}！</p>
+</div>
+
+<!-- 统计卡片 -->
+<div class="stats-cards">
+    <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value">{{ total_records }}</div>
+        <div class="stat-label">总记录数</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value">{{ today_records }}</div>
+        <div class="stat-label">今日上传</div>
+    </div>
+</div>
+
+<!-- 按物种统计 -->
+{% if species_stats %}
+<div class="card">
+    <h2>🌿 按物种统计</h2>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr><th>物种</th><th>记录数</th><th>平均测量值</th></tr>
+            </thead>
+            <tbody>
+                {% for s in species_stats %}
+                <tr>
+                    <td><span class="badge badge-species">{{ s.species }}</span></td>
+                    <td>{{ s.count }}</td>
+                    <td>{{ '%.1f'|format(s.avg_mean) if s.avg_mean else '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- 天气分布 -->
+{% if weather_stats %}
+<div class="card">
+    <h2>🌤️ 采集天气分布</h2>
+    <div class="weather-bar">
+        {% set total = weather_stats|sum(attribute='count') %}
+        {% for w in weather_stats %}
+        <div class="weather-bar-item">
+            <div class="weather-bar-label">{{ w.weather }}</div>
+            <div class="weather-bar-track">
+                <div class="weather-bar-fill" style="width: {{ (w.count / total * 100)|round|int }}%"></div>
+            </div>
+            <div class="weather-bar-count">{{ w.count }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- 最近记录 -->
+<div class="card">
+    <h2>📋 最近记录</h2>
+    {% if recent_records %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>日期</th><th>地块</th><th>物种</th><th>处理</th>
+                    <th>株数</th><th>均值</th><th>天气</th><th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in recent_records %}
+                <tr>
+                    <td>{{ r.measurement_date }}</td>
+                    <td><span class="badge badge-plot">{{ r.plot_type }}</span></td>
+                    <td>{{ r.species }}</td>
+                    <td>{{ r.treatment[:12] }}{% if r.treatment|length > 12 %}...{% endif %}</td>
+                    <td>{{ r.plant_count }}</td>
+                    <td><strong>{{ '%.1f'|format(r.mean_value) if r.mean_value else '—' }}</strong></td>
+                    <td>{{ r.weather or '—' }}</td>
+                    <td>
+                        <a href="{{ url_for('main.record_detail', record_id=r.id) }}" class="btn btn-sm btn-outline">详情</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>📭 还没有数据记录</p>
+        <a href="{{ url_for('main.upload') }}" class="btn btn-primary">立即上传数据 →</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="quick-actions">
+    <a href="{{ url_for('main.upload') }}" class="btn btn-primary btn-lg">📤 上传新数据</a>
+    <a href="{{ url_for('main.view_records') }}" class="btn btn-outline btn-lg">📋 查看全部记录</a>
+    <a href="{{ url_for('main.statistics') }}" class="btn btn-outline btn-lg">📈 统计分析</a>
+</div>
+{% endblock %}
